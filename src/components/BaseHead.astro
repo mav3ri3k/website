@@ -18,6 +18,8 @@ interface Props {
 	title: string;
 	description?: string;
 	image?: ImageMetadata;
+	/** Generated share card path, e.g. /og/8.png. Used when there is no hand-made image. */
+	ogImage?: string;
 	type?: 'website' | 'article';
 	publishedTime?: string;
 	modifiedTime?: string;
@@ -30,6 +32,7 @@ const {
 	title,
 	description = SITE_DESCRIPTION,
 	image,
+	ogImage = '/og/home.png',
 	type = 'website',
 	publishedTime,
 	modifiedTime,
@@ -38,13 +41,14 @@ const {
 
 const imageURL = image
 	? new URL(image.src, Astro.site)
-	: new URL('/banner.png', Astro.site);
+	: new URL(ogImage, Astro.site);
 ---
 
 <ClientRouter />
 
 <meta charset="utf-8" />
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <meta name="theme-color" content="#0f3166" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="generator" content={Astro.generator} />
@@ -56,6 +60,8 @@ const imageURL = image
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:image" content={imageURL} />
+{!image && <meta property="og:image:width" content="1200" />}
+{!image && <meta property="og:image:height" content="630" />}
 <meta property="og:url" content={canonicalURL} />
 <meta property="og:type" content={type} />
 <meta property="og:site_name" content="Apurva Mishra" />

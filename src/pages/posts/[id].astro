@@ -39,6 +39,7 @@ const imageURL = post.data.heroImage && Astro.site
       title={post.data.title}
       description={post.data.description}
       image={post.data.heroImage}
+      ogImage={`/og/${post.id}.png`}
       type="article"
       publishedTime={post.data.pubDate.toISOString()}
       modifiedTime={post.data.updatedDate?.toISOString()}

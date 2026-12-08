@@ -510,3 +510,32 @@ sup:has(> a[data-footnote-ref]) { vertical-align: baseline; font-size: inherit; 
 	.stack-pop:popover-open { animation: pop-in .14s ease-out; }
 	@keyframes pop-in { from { opacity: 0; transform: translateY(4px); } }
 }
+
+/* ---------- print: the blueprint comes out as a whiteprint ----------
+ * Dark blue-violet line work on white paper, hand marks in red pencil, like a
+ * diazo print of the same drawing.
+ */
+@page { margin: 18mm 16mm 20mm; @bottom-left { content: 'apurva-mishra.com'; font: 9pt 'B612 Mono', monospace; color: #1d2a6b; } @bottom-right { content: 'Sheet ' counter(page) ' / ' counter(pages); font: 9pt 'B612 Mono', monospace; color: #1d2a6b; } }
+@media print {
+	:root {
+		--paper: #fff; --paper-hi: #fff; --paper-lo: #fff;
+		--line: #1d2a6b; --line-2: #1d2a6baa; --line-3: #1d2a6b38; --muted: #4a5788;
+		--pencil: #d9480f;
+	}
+	* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+	html { color-scheme: light; }
+	html, body { background: #fff !important; padding: 0; }
+	body::before, body::after { display: none; }
+	.frame { border: 0 !important; padding: 0 !important; margin: 0 !important; }
+	.frame > i, .zones-x, .zones-y, .skip, .stack-pop, .cta-row, .post-audio, .tb, .stack .hint { display: none !important; }
+	.sheet { display: block !important; border: 0 !important; }
+	.field { padding: 0 !important; border: 0 !important; }
+	.field > article { max-width: none; font-size: 11pt; line-height: 1.55; }
+	.field > article h1 { font-size: 26pt; }
+	.field > article pre, .field > article pre * { color: var(--line) !important; background: none !important; }
+	.field > article :not(pre) > code { background: none; border: 1px solid var(--line-3); }
+	.field > article a[href^="http"]:not(:has(img))::after { content: ' (' attr(href) ')'; font: 8pt var(--mono); color: var(--muted); word-break: break-all; }
+	figure, .drawing, .notice, .hold, pre, table, img, .checklist { break-inside: avoid; }
+	h2, h3 { break-after: avoid; }
+	.margin-note { position: static !important; width: auto !important; transform: none !important; }
+}
