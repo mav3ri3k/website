@@ -1,0 +1,10 @@
+---
+/**
+ * Drafting detail bubble: figure number over sheet number, linking to another
+ * post. <SheetRef sheet="07" fig="2">the optimisation timeline</SheetRef>
+ */
+interface Props { sheet: string; fig?: string | number; }
+const { sheet, fig } = Astro.props;
+const label = fig ? `Figure ${fig} on sheet ${sheet}` : `Sheet ${sheet}`;
+---
+<a class="sheetref" href={`/posts/${Number(sheet)}/`}><span class="bubble" aria-label={label}><b>{fig ?? '·'}</b><i>{sheet}</i></span><span class="sheetref-t"><slot /></span></a>

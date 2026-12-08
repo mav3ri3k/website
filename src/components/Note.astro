@@ -1,0 +1,14 @@
+---
+/**
+ * Flight-manual notices, printed with the text.
+ *   note    – useful context.
+ *   caution – a pitfall: things will go wrong if ignored.
+ *   warning – this breaks things or loses work. Carries the hazard tape.
+ */
+interface Props { kind?: 'note' | 'caution' | 'warning'; }
+const { kind = 'note' } = Astro.props;
+---
+<aside class:list={['notice', kind]} role="note">
+	<span class="notice-label"><span>{kind}</span></span>
+	<slot />
+</aside>

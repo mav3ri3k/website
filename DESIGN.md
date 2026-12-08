@@ -10,6 +10,11 @@ The site is a drawing set. Every page is a sheet; posts are numbered sheets.
   yellow grease pencil (`--pencil`) for notes, circles, underlines and target
   lines; one red-orange rubber stamp (`--stamp`); the yellow tape-strip CTA.
   Yellow means "Apurva marked this". Nothing printed uses it.
+- **Placards** — physical tags hung on the sheet, in stamp red: the
+  remove-before-flight streamer on drafts, the INOP tag on the 404 page.
+
+Colour by exception, as in a cockpit: if it isn't white, someone put it there
+on purpose.
 
 No geometric colour accents, no drop shadows, no hexagons.
 
@@ -52,3 +57,32 @@ Figures number themselves per post. Conventions:
 - Targets and goals: pencil yellow, dashed.
 
 Stay inside the text column (no negative margins).
+
+## Posts
+
+Start from the drafting kit: `src/content/posts/kit.mdx` (live at `/posts/kit/`,
+unlisted). It documents every frontmatter field and shows every convention.
+
+- **Sheet data** — each post opens with an aviation-style checklist built from
+  frontmatter. Nothing to write.
+- **Numbers** — tabular figures and slashed zeros wherever numbers line up.
+- **States** — `draft: true` (dev only, streamer), `unlisted: true` (page
+  exists, listed nowhere, noindex), otherwise issued.
+- **Revisions** — `revisions` in frontmatter, `<Rev id="A">` around the
+  changed passage. Feeds the checklist, a revision table, the sheet index and
+  the stamp date.
+- **Callouts** — Markdown footnotes render as numbered balloons.
+
+## Marks
+
+Printed marks are part of the document; hand marks are pencil on the print.
+
+| Mark | Family | Use |
+| --- | --- | --- |
+| `<Note>` / `kind="caution"` / `kind="warning"` | printed | Flight-manual notices, ranked by consequence. Warning carries hazard tape. |
+| `<SheetRef sheet="07" fig="2">` | printed | Detail bubble linking to another post. |
+| `<Mark>` | hand | Pencil underline for the one sentence that matters. |
+| `<Margin>` | hand | Handwritten aside in the margin (inline on narrow screens). |
+| `<Redline was="…">` | hand | As-built correction: old value struck, new written in. |
+| `<Hold note="…">` | hand | Provisional, not verified yet. |
+| `<Rev id="A">` | hand | Revision change bar. |

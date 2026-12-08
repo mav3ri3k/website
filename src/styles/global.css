@@ -113,7 +113,7 @@ img, video, svg { max-width: 100%; height: auto; }
 .frame > i:nth-of-type(4) { right: 0; bottom: 0; }
 
 .sheet { border: 2px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) 310px; min-height: calc(100vh - 74px); }
-.field { position: relative; padding: 44px 52px 56px; border-right: 2px solid var(--line); min-width: 0; }
+.field { position: relative; container: field / inline-size; padding: 44px 52px 56px; border-right: 2px solid var(--line); min-width: 0; }
 
 /* section heading on a centre line */
 .cl { display: flex; align-items: center; gap: 12px; margin: 62px 0 26px; }
@@ -277,7 +277,7 @@ img, video, svg { max-width: 100%; height: auto; }
 .pop-x:hover { color: var(--line); }
 
 /* ---------- articles (interim; the post page gets its own design next) ---------- */
-.field > article { max-width: 760px; font-family: var(--read); font-size: 18px; line-height: 1.7; counter-reset: fig; }
+.field > article { position: relative; max-width: 760px; font-family: var(--read); font-size: 18px; line-height: 1.7; counter-reset: fig; }
 .field > article h1 { font: 700 clamp(34px, 4vw, 52px)/1.12 var(--sans); letter-spacing: -.02em; text-wrap: balance; margin-bottom: 12px; }
 .field > article h2 { font: 500 30px/1.2 var(--sans); margin: 44px 0 14px; }
 .field > article h3 { font: 500 23px/1.25 var(--sans); margin: 34px 0 12px; }
@@ -372,6 +372,57 @@ sup:has(> a[data-footnote-ref]) { vertical-align: baseline; font-size: inherit; 
 .inop b { font: 700 40px/1 var(--sans); letter-spacing: .12em; }
 .inop-hole { position: absolute; top: 9px; width: 13px; height: 13px; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 3px #c9d0da; }
 .inop-line { margin-top: 6px; padding-top: 6px; border-top: 1px solid #ffffff80; }
+
+/* ---------- marks ----------
+ * Printed marks are part of the document: notices and sheet references.
+ * Hand marks are Apurva marking up the print in pencil: underline, margin note,
+ * redline, hold, revision bar.
+ */
+
+/* Notices: note < caution < warning, as in a flight manual. */
+.notice { margin: 28px 0; padding: 12px 16px 14px; border-top: 1.5px solid var(--line-2); border-bottom: 1.5px solid var(--line-2); font-size: 16.5px; line-height: 1.6; }
+.notice-label { display: block; margin-bottom: 6px; font: 700 11px/1 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+.notice > :last-child { margin-bottom: 0 !important; }
+.notice > p:first-of-type { margin-top: 0 !important; }
+.notice.caution { border: 1.5px solid var(--line); }
+.notice.caution .notice-label { color: var(--line); }
+.notice.caution .notice-label span { padding: 3px 7px; border: 1.2px solid var(--line); }
+.notice.caution .notice-label { margin-bottom: 12px; }
+.notice.warning { border: 1.5px solid var(--line); padding-top: 0; }
+.notice.warning .notice-label { margin: 0 -16px 12px; padding: 6px 12px; background: var(--hazard); }
+.notice.warning .notice-label span { display: inline-block; padding: 4px 9px; background: var(--tape-yellow); color: var(--black); }
+
+/* Sheet reference: detail bubble, figure over sheet. */
+.sheetref { text-decoration: none; }
+.sheetref-t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: var(--line-2); }
+.bubble {
+	display: inline-grid; grid-template-rows: 1fr 1fr; width: 30px; height: 30px; margin: -8px 6px -8px 0; vertical-align: -9px;
+	border: 1.2px solid var(--line); border-radius: 50%; overflow: hidden;
+	font: 400 10px/1 var(--mono); text-align: center; letter-spacing: 0;
+}
+.bubble b { display: grid; place-items: end center; padding-bottom: 1px; border-bottom: 1px solid var(--line); font-weight: 400; }
+.bubble i { display: grid; place-items: start center; padding-top: 2px; font-style: normal; }
+.sheetref:hover .bubble { border-color: var(--pencil); }
+
+/* Pencil underline */
+.pencil-mark { color: inherit; background: var(--underline) no-repeat left bottom / 100% .5em; padding-bottom: .12em; }
+
+/* Margin note: beside the next paragraph when there is room. */
+.margin-note { margin: 6px 0 -4px; padding-left: 12px; border-left: 2px solid var(--pencil); font: 600 21px/1.15 var(--hand); color: var(--pencil); }
+@container field (min-width: 860px) {
+	.margin-note { position: absolute; left: calc(100% + 22px); width: min(200px, calc(100cqw - 740px)); font-size: 19px; margin: 20px 0 0; padding: 0; border: 0; transform: rotate(-2deg); }
+	.margin-note::before { content: '\2190\00a0'; }
+}
+
+/* Redline: old value struck in pencil, new value written in. */
+.redline del { text-decoration: none; color: var(--muted); background: linear-gradient(transparent calc(50% - 1px), var(--pencil) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)); }
+.redline ins { text-decoration: none; font: 700 1.3em/1 var(--hand); color: var(--pencil); }
+
+/* Hold: provisional passage boxed in dashed pencil. */
+.hold { position: relative; margin: 30px -14px 24px; padding: 14px 14px 2px; border: 1.5px dashed var(--pencil); border-radius: 6px; }
+.hold-tag { position: absolute; top: -13px; left: 12px; padding: 0 6px; background: var(--paper); font: 700 20px/1 var(--hand); color: var(--pencil); }
+.hold > p:first-of-type { margin-top: 0 !important; }
+@media (max-width: 600px) { .hold { margin-inline: 0; } }
 
 /* ---------- drawings inside posts ----------
  * A post's diagrams are detail drawings on the same sheet: white line work, a

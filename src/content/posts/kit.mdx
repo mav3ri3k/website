@@ -4,7 +4,7 @@ shortTitle: Drafting kit
 pubDate: 2026-12-08
 unlisted: true
 layers: [interfaces, models, compilers, hardware]
-description: Reference sheet and starting template for posts. Every convention on the site, in one place.
+description: Reference sheet and starting template for posts. Every convention and mark on the site, in one place.
 revisions:
   - rev: A
     date: 2026-12-08
@@ -12,6 +12,12 @@ revisions:
 ---
 import Rev from '../../components/Rev.astro';
 import Placard from '../../components/Placard.astro';
+import Note from '../../components/Note.astro';
+import SheetRef from '../../components/SheetRef.astro';
+import Mark from '../../components/Mark.astro';
+import Margin from '../../components/Margin.astro';
+import Redline from '../../components/Redline.astro';
+import Hold from '../../components/Hold.astro';
 
 This sheet is the reference for every convention on the site, and the starting point for a new post: copy `src/content/posts/kit.mdx` to the next sheet number, change the frontmatter, delete what you don't need. It is unlisted, so it has a page but appears in no index, feed or sitemap.
 
@@ -56,6 +62,50 @@ Wrap a diagram in a figure with `class="drawing"`. It gets the frame, a figure n
   </div>
   <figcaption>Captions sit under a dashed rule. Keep figures inside the text column.</figcaption>
 </figure>
+
+## Marks
+
+Two families. **Printed** marks are part of the document as written. **Hand** marks are me going over the print in pencil afterwards, so they are yellow.
+
+### Printed: notices
+
+Flight manuals rank notices by consequence. Use the lowest one that is true.
+
+<Note>
+A note adds context worth knowing. `<Note>…</Note>`
+</Note>
+
+<Note kind="caution">
+A caution is a pitfall: skip it and things go wrong, slowly. `<Note kind="caution">`
+</Note>
+
+<Note kind="warning">
+A warning means this breaks things or loses work. It carries the hazard tape. `<Note kind="warning">`
+</Note>
+
+### Printed: sheet references
+
+Point at another sheet the way drawings point at a detail: figure over sheet. See <SheetRef sheet="07" fig="2">the optimisation timeline</SheetRef>, or a whole post: <SheetRef sheet="08">running Mojo on Android</SheetRef>. Written `<SheetRef sheet="07" fig="2">…</SheetRef>`.
+
+### Hand: underline
+
+<Mark>One sentence per post that matters most gets a pencil underline.</Mark> Written `<Mark>…</Mark>`. If everything is marked, nothing is.
+
+### Hand: margin note
+
+<Margin>asides go here, like notes on a printout</Margin>
+
+A `<Margin>` placed before a paragraph writes in the margin beside it. On narrow screens, where there is no margin, it drops inline above the paragraph instead.
+
+### Hand: redline
+
+When the result differs from the plan, redline it rather than quietly editing: the headline was going to be <Redline was="80 tok/s">~70 tok/s</Redline>. Written `<Redline was="80 tok/s">~70 tok/s</Redline>`. Works for corrections after publishing too, together with a revision.
+
+### Hand: hold
+
+<Hold note="one run, not repeated">
+A `<Hold>` boxes a passage that is provisional: a number from a single run, a claim still being checked. It tells the reader to lean on it lightly, and tells me what to come back to.
+</Hold>
 
 ## Revisions
 

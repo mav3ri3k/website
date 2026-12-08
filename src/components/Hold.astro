@@ -1,0 +1,13 @@
+---
+/**
+ * HOLD: provisional, not verified yet. A pencil box around the passage.
+ * <Hold note="numbers from one run">…</Hold>
+ */
+interface Props { note?: string; }
+const { note = 'not verified yet' } = Astro.props;
+---
+<div class="hold">
+	<span class="hold-tag" aria-hidden="true">hold · {note}</span>
+	<span class="sr-only">On hold, {note}:</span>
+	<slot />
+</div>

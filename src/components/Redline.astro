@@ -1,0 +1,9 @@
+---
+/**
+ * As-built correction: the old value struck through in pencil, the new one
+ * written beside it. <Redline was="80 tok/s">70 tok/s</Redline>
+ */
+interface Props { was: string; }
+const { was } = Astro.props;
+---
+<span class="redline"><del>{was}</del> <ins><slot /></ins></span>
