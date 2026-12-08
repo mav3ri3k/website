@@ -1,0 +1,13 @@
+---
+/**
+ * Revision mark. Wrap a changed passage in a post: <Rev id="A">…</Rev>.
+ * Like a flight-manual change bar, drawn in pencil in the margin.
+ */
+interface Props { id: string; }
+const { id } = Astro.props;
+---
+<div class="rev" data-rev={id}>
+	<span class="rev-mark" aria-hidden="true">{id}</span>
+	<span class="sr-only">Revised in revision {id}:</span>
+	<slot />
+</div>

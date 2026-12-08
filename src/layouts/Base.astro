@@ -37,7 +37,7 @@ const ys = ['D', 'C', 'B', 'A'];
 				<main class="field" id="main">
 					<slot />
 				</main>
-				<TitleBlock currentPath={Astro.url.pathname} sheet={sheet} sheetCount={posts.length} issued={issuedDate(posts)} />
+				<TitleBlock currentPath={Astro.url.pathname} sheet={sheet} sheetCount={posts.filter((p) => !p.data.draft).length} issued={issuedDate(posts)} />
 			</div>
 		</div>
 	</body>

@@ -2,26 +2,39 @@
 import Base from '../../layouts/Base.astro';
 import BaseHead from '../../components/BaseHead.astro';
 import PostAudioPlayer from '../../components/PostAudioPlayer.astro';
-import { getCollection, render } from 'astro:content';
+import Checklist from '../../components/Checklist.astro';
+import Placard from '../../components/Placard.astro';
+import { render } from 'astro:content';
+import { getPosts, getPostPages, sheetNo, sheetDate, readingMinutes } from '../../lib/stack';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('posts');
-  return posts.map(post => ({
+  const issued = (await getPosts()).filter((p) => !p.data.draft).length;
+  return (await getPostPages()).map(post => ({
     params: { id: post.id },
-    props: { post },
+    props: { post, issued },
   }));
 }
 
-const { post } = Astro.props;
+const { post, issued } = Astro.props;
 const { Content } = await render(post);
+const d = post.data;
+const lastRev = d.revisions?.at(-1);
+const sheetData = [
+  { k: 'Sheet', v: d.unlisted ? `${sheetNo(post)} (reference)` : d.draft ? `${sheetNo(post)} (unissued)` : `${sheetNo(post)} of ${String(issued).padStart(2, '0')}` },
+  { k: 'Issued', v: sheetDate(d.pubDate) },
+  { k: 'Revision', v: lastRev ? `${lastRev.rev} · ${sheetDate(lastRev.date)}` : '— original issue', href: lastRev ? '#revisions' : undefined },
+  ...(d.layers ? [{ k: 'Layers', v: d.layers.join(' · ') }] : []),
+  { k: 'Reading time', v: `≈ ${readingMinutes(post)} min` },
+];
 
 const imageURL = post.data.heroImage && Astro.site
   ? new URL(post.data.heroImage.src, Astro.site)
   : undefined;
 ---
 
-<Base pageTitle={post.data.title} sheet={post.id.padStart(2, '0')}>
+<Base pageTitle={post.data.title} sheet={sheetNo(post).toUpperCase()}>
 <Fragment slot="head">
+    {d.unlisted && <meta name="robots" content="noindex" />}
 <BaseHead
       title={post.data.title}
       description={post.data.description}
@@ -47,17 +60,10 @@ const imageURL = post.data.heroImage && Astro.site
     })} />
 
 </Fragment>
+      {d.draft && <Placard kind="rbf" />}
       <article>
         <h1>{post.data.title}</h1>
-        <p class="date">
-          <time datetime={post.data.pubDate.toISOString()}>
-            {post.data.pubDate.toLocaleDateString('en-US', {
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric',
-            })}
-          </time>
-        </p>
+        <Checklist title="Sheet data" status={d.draft ? 'Draft · not for release' : d.unlisted ? 'Reference · unlisted' : 'Issued'} items={sheetData} />
         {post.data.audioPath && (
           <PostAudioPlayer
             src={post.data.audioPath}
@@ -66,5 +72,16 @@ const imageURL = post.data.heroImage && Astro.site
           />
         )}
         <Content />
+        {d.revisions && (
+          <section class="revisions" id="revisions" aria-labelledby="rev-title">
+            <h2 id="rev-title">Revisions</h2>
+            <table>
+              <thead><tr><th>Rev</th><th>Date</th><th>Description</th></tr></thead>
+              <tbody>
+                {d.revisions.map((r) => <tr><td>{r.rev}</td><td><time datetime={r.date.toISOString()}>{sheetDate(r.date)}</time></td><td>{r.note}</td></tr>)}
+              </tbody>
+            </table>
+          </section>
+        )}
       </article>
 </Base>

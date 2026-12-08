@@ -6,7 +6,7 @@ interface Props {
 	posts: Post[];
 }
 const { posts } = Astro.props;
-const newest = posts[0]?.id;
+const newest = posts.find((p) => !p.data.draft)?.id;
 const issued = (d: Date) => d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
 ---
 <table class="index">
@@ -25,6 +25,8 @@ const issued = (d: Date) => d.toLocaleDateString('en-GB', { day: '2-digit', mont
 					) : (
 						<a href={`/posts/${post.id}/`}>{post.data.title}</a>
 					)}
+					{post.data.draft && <span class="tag-draft">Draft</span>}
+					{post.data.revisions && <span class="tag-rev">Rev {post.data.revisions.at(-1)!.rev}</span>}
 				</td>
 				<td><time datetime={post.data.pubDate.toISOString()}>{issued(post.data.pubDate)}</time></td>
 			</tr>

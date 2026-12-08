@@ -27,13 +27,33 @@ const month = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', year:
 /** Sheet number for a post, e.g. "08". Posts are numbered by their file id. */
 export const sheetNo = (post: Post) => post.id.padStart(2, '0');
 
+const newestFirst = (a: Post, b: Post) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
+const buildable = (p: Post) => import.meta.env.DEV || !p.data.draft;
+
+/** Posts that appear in listings, newest first. Drafts only in dev; unlisted never. */
 export async function getPosts(): Promise<Post[]> {
-	return (await getCollection('posts')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+	return (await getCollection('posts', (p) => buildable(p) && !p.data.unlisted)).sort(newestFirst);
+}
+
+/** Every post that gets a page, including unlisted ones. */
+export async function getPostPages(): Promise<Post[]> {
+	return (await getCollection('posts', buildable)).sort(newestFirst);
+}
+
+/** "27 OCT 2026": the date format used on the drawing. */
+export const sheetDate = (d: Date) =>
+	d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }).toUpperCase();
+
+/** Rough reading time from the raw MDX, ignoring imports and JSX tags. */
+export function readingMinutes(post: Post): number {
+	const text = (post.body ?? '').replace(/^import .*$/gm, '').replace(/<[^>]+>/g, ' ');
+	return Math.max(1, Math.round(text.split(/\s+/).filter(Boolean).length / 230));
 }
 
 /** Latest date anything on the site was issued or revised; drives the title block stamp. */
 export function issuedDate(posts: Post[]): Date {
-	return new Date(Math.max(...posts.map((p) => (p.data.updatedDate ?? p.data.pubDate).valueOf())));
+	const last = (p: Post) => p.data.revisions?.at(-1)?.date ?? p.data.updatedDate ?? p.data.pubDate;
+	return new Date(Math.max(...posts.filter((p) => !p.data.draft).map((p) => last(p).valueOf())));
 }
 
 function span(layers: readonly Layer[]) {

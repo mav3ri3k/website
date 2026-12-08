@@ -1,0 +1,17 @@
+---
+/**
+ * Aviation-style checklist: item, dot leader, state. Used for sheet data at the
+ * top of each post.
+ */
+interface Item { k: string; v: string; href?: string; }
+interface Props { title: string; status?: string; items: Item[]; }
+const { title, status, items } = Astro.props;
+---
+<section class="checklist" aria-label={title}>
+	<p class="checklist-title"><span>{title}</span>{status && <span>{status}</span>}</p>
+	<dl>
+		{items.map((i) => (
+			<div><dt>{i.k}</dt><dd>{i.href ? <a href={i.href}>{i.v}</a> : i.v}</dd></div>
+		))}
+	</dl>
+</section>

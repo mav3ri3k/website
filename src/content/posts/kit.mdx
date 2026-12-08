@@ -1,0 +1,81 @@
+---
+title: Drafting kit
+shortTitle: Drafting kit
+pubDate: 2026-12-08
+unlisted: true
+layers: [interfaces, models, compilers, hardware]
+description: Reference sheet and starting template for posts. Every convention on the site, in one place.
+revisions:
+  - rev: A
+    date: 2026-12-08
+    note: Example revision. Added the paragraph marked A.
+---
+import Rev from '../../components/Rev.astro';
+import Placard from '../../components/Placard.astro';
+
+This sheet is the reference for every convention on the site, and the starting point for a new post: copy `src/content/posts/kit.mdx` to the next sheet number, change the frontmatter, delete what you don't need. It is unlisted, so it has a page but appears in no index, feed or sitemap.
+
+## Frontmatter
+
+```yaml
+---
+title: The full title
+shortTitle: Short label        # optional, for the homepage drawing
+pubDate: 2026-12-08
+description: One or two sentences for previews and the homepage popup.
+layers: [models, compilers]    # interfaces | models | compilers | hardware
+heroImage: ../../assets/N/cover.jpg   # optional, used for social cards
+audioPath: https://tts.apurva-mishra.com/tts_N.m4a   # optional narration
+audioType: audio/mp4
+draft: true                    # optional: dev only, never built for production
+unlisted: true                 # optional: has a page, listed nowhere
+revisions:                     # optional, oldest first
+  - rev: A
+    date: 2026-12-20
+    note: What changed.
+---
+```
+
+`layers` is what puts a post on the homepage section drawing. Leave it out and the post only appears in the sheet index.
+
+## Checklist
+
+The sheet data at the top is a checklist: item, dot leader, state. It is built from the frontmatter, so there is nothing to write. Numbers everywhere on the site use fixed-width digits and a slashed zero, so columns line up like instrument readouts.
+
+## Drawings
+
+Wrap a diagram in a figure with `class="drawing"`. It gets the frame, a figure number counted per post, and a dashed caption rule. Our result is drawn solid, baselines hatched, a third series dotted, targets in pencil.
+
+<figure class="drawing">
+  <div class="fig-cap"><span class="fig-no"></span><span>Example · lower is better</span></div>
+  <strong class="fig-title">A drawing, framed</strong>
+  <div style="display:grid;gap:10px;font:12px var(--mono)">
+    <div style="display:grid;grid-template-columns:90px 1fr;gap:12px;align-items:center"><span style="color:var(--muted)">Baseline</span><span class="fill-base" style="height:20px;width:80%"></span></div>
+    <div style="display:grid;grid-template-columns:90px 1fr;gap:12px;align-items:center"><span style="color:var(--muted)">Ours</span><span class="fill-ours" style="height:20px;width:55%"></span></div>
+    <div style="display:grid;grid-template-columns:90px 1fr;gap:12px;align-items:center"><span style="color:var(--muted)">Other</span><span class="fill-dots" style="height:20px;width:30%"></span></div>
+  </div>
+  <figcaption>Captions sit under a dashed rule. Keep figures inside the text column.</figcaption>
+</figure>
+
+## Revisions
+
+When a published post changes, add an entry to `revisions` and wrap the changed passage:
+
+<Rev id="A">
+This paragraph is wrapped in `<Rev id="A">`. In the margin it gets a pencil change bar and the revision letter, the way a flight manual marks changed lines. The checklist links to the revision table at the end of the sheet, the sheet index shows the latest revision, and the title block stamp takes the revision date.
+</Rev>
+
+## Callouts
+
+Footnotes are drawn as numbered balloons, like the callouts on a parts diagram.[^1] Write them as normal Markdown footnotes.[^2] The notes collect at the end of the sheet, keyed by the same numbers.
+
+## Placards
+
+Placards are physical tags hung on the sheet, in stamp red. A post with `draft: true` hangs this streamer off the top of the sheet:
+
+<Placard kind="rbf" inline />
+
+The 404 page carries an INOP tag. Placards are the only colour besides pencil yellow.
+
+[^1]: One number, one meaning: the balloon and the note always match.
+[^2]: Write `text.[^1]` in the post, and `[^1]: the note` at the bottom of the file.

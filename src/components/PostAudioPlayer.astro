@@ -11,7 +11,7 @@ const { src, title, type = 'audio/mp4' } = Astro.props;
 ---
 
 <section class="post-audio" aria-label={`Audio narration for ${title}`}>
-  <p class="post-audio__label">Listen to this post</p>
+  <p class="post-audio__label">Narration</p>
   <audio-player class="post-audio__player">
     <audio-skin>
       <audio
@@ -34,32 +34,27 @@ const { src, title, type = 'audio/mp4' } = Astro.props;
 
 <style>
   .post-audio {
-    margin: 1.75rem 0 2rem;
-    padding: 1rem;
-    border: 2px dashed rgba(255, 255, 255, 0.55);
-    border-radius: 1.5rem;
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.04)),
-      rgba(0, 0, 0, 0.08);
+    margin: 0 0 2rem;
+    padding: 10px 12px 12px;
+    border: 1.5px solid var(--line-2);
   }
 
   .post-audio__label {
-    margin-bottom: 0.75rem;
-    color: rgba(255, 255, 255, 0.92);
-    font-size: 0.9rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
+    margin: 0 0 8px !important;
+    color: var(--muted);
+    font: 400 11px/1.4 var(--mono);
+    letter-spacing: 0.12em;
     text-transform: uppercase;
   }
 
   .post-audio__player {
     display: block;
     width: 100%;
-    --media-border-radius: 1.25rem;
-    --media-surface-background-color: rgba(5, 16, 42, 0.76);
+    --media-border-radius: 0;
+    --media-surface-background-color: transparent;
     --media-surface-inner-border-color: rgba(255, 255, 255, 0.14);
     --media-surface-outer-border-color: rgba(255, 255, 255, 0.08);
-    --media-surface-shadow-color: rgba(0, 0, 0, 0.28);
+    --media-surface-shadow-color: transparent;
     --media-controls-color: rgba(255, 255, 255, 0.96);
     --media-slider-track-background-color: rgba(255, 255, 255, 0.2);
     --media-slider-fill-background-color: rgba(255, 255, 255, 0.95);

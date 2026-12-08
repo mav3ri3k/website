@@ -19,6 +19,15 @@ const posts = defineCollection({
 		audioType: z.string().optional(),
 		/** Layers this post works across. Posts without layers stay off the homepage section drawing. */
 		layers: z.array(z.enum(LAYERS)).nonempty().optional(),
+		/** Drafts show in dev with a REMOVE BEFORE FLIGHT tag and never ship in a production build. */
+		draft: z.boolean().optional(),
+		/** Built and reachable by URL, but listed nowhere: no index, homepage drawing, RSS, sitemap or search engines. */
+		unlisted: z.boolean().optional(),
+		/**
+		 * Revision history, oldest first, e.g. { rev: 'A', date: 2026-11-02, note: 'Fixed Mali numbers' }.
+		 * Mark the changed passage in the post with <Rev id="A">…</Rev>.
+		 */
+		revisions: z.array(z.object({ rev: z.string(), date: z.coerce.date(), note: z.string() })).optional(),
 	}),
 });
 

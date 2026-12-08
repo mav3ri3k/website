@@ -1,0 +1,22 @@
+---
+/**
+ * A placard or tag physically attached to the sheet, in stamp red.
+ * kind="rbf": the REMOVE BEFORE FLIGHT streamer hung on draft posts.
+ * kind="inop": the INOP tag on equipment that does not work (404).
+ */
+interface Props { kind: 'rbf' | 'inop'; /** Sit in the text flow instead of hanging off the sheet. */ inline?: boolean; }
+const { kind, inline } = Astro.props;
+---
+{kind === 'rbf' ? (
+	<div class:list={['placard rbf', { inline }]} role="note" aria-label="Draft: not published">
+		<span class="rbf-ring" aria-hidden="true"></span>
+		<span class="rbf-text">Remove before flight</span>
+	</div>
+) : (
+	<div class="placard inop" role="note" aria-label="Inoperative">
+		<span class="inop-hole" aria-hidden="true"></span>
+		<b>INOP</b>
+		<span>Do not use</span>
+		<span class="inop-line">Ref. sheet 404</span>
+	</div>
+)}
