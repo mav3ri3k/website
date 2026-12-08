@@ -1,0 +1,31 @@
+---
+interface Props { title: string; subtitle: string; caption?: string; }
+const { title, subtitle, caption } = Astro.props;
+---
+<figure class="android-chart drawing">
+  <div class="fig-cap"><span class="fig-no"></span><span>{subtitle}</span></div>
+  <strong class="fig-title">{title}</strong>
+  <slot />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+<style is:global>
+/* Chart pieces for the Android post. The frame itself is .drawing in global.css. */
+.android-chart .chart-legend { display: flex; flex-wrap: wrap; gap: 10px 24px; font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+.android-chart .chart-legend span { display: flex; align-items: center; gap: 9px; }
+.android-chart svg { display: block; width: 100%; overflow: visible; font-family: var(--mono); }
+.android-chart .axis-label { fill: var(--muted); font-size: 13px; }
+.android-chart .grid-line { stroke: var(--line-3); stroke-width: 1; stroke-dasharray: 2 4; }
+.android-chart .axis-line { stroke: var(--line-2); stroke-width: 1; }
+.android-chart .s-ours { stroke: var(--line); fill: var(--line); }
+.android-chart .s-base { stroke: var(--line-2); fill: var(--paper); }
+.android-chart .s-base polyline { stroke-dasharray: 7 5; }
+.android-chart .s-ours text { fill: var(--line); }
+.android-chart .s-base text { fill: var(--muted); }
+.android-chart .point-label { font-size: 14px; stroke: var(--paper) !important; stroke-width: 5px; paint-order: stroke; stroke-linejoin: round; stroke-dasharray: none !important; }
+.android-chart details { margin-top: 14px; font: 12px/1.5 var(--mono); color: var(--muted); }
+.android-chart summary { width: fit-content; cursor: pointer; }
+.android-chart .sample-values { display: flex; flex-wrap: wrap; gap: 12px 32px; padding-top: 12px; }
+.android-chart .sample-values strong { display: block; color: var(--line); font-weight: 400; margin-bottom: 4px; }
+.android-chart .sample-values ul { list-style: none; margin: 0; padding: 0; }
+.android-chart .sample-values li { margin: 0 !important; line-height: 1.8; }
+</style>

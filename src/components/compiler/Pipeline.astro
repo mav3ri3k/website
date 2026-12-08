@@ -1,0 +1,37 @@
+<figure class="compiler-flow drawing">
+  <div class="fig-cap"><span class="fig-no"></span><span>One linear layer, unfused</span></div>
+  <div class="nn-source">
+    <span class="stage-name">Neural-network library</span>
+    <strong>linear(x, W, b)</strong>
+    <span class="source-description">Multiply the input by the weights, then add a bias.</span>
+    <div class="equation">y = xW + b</div>
+  </div>
+
+  <div class="lowering"><span>One layer becomes two core operations</span><svg viewBox="0 0 600 45" aria-hidden="true"><path d="M300 0V15H140V40M300 15H460V40"/><path d="m134 34 6 6 6-6m308 0 6 6 6-6"/></svg></div>
+
+  <div class="uop-stage">
+    <span class="stage-name">Core UOps</span>
+    <div class="uop-pair">
+      <div class="uop-node"><strong>GEMM</strong><span>t = xW</span><small>Matrix multiplication</small></div>
+      <div class="dependency"><span>t</span><b aria-hidden="true">→</b></div>
+      <div class="uop-node"><strong>ADD</strong><span>y = t + b</span><small>Broadcast bias addition</small></div>
+    </div>
+  </div>
+
+  <div class="mapping"><div><span>Map GEMM to its kernel</span><b aria-hidden="true">↓</b></div><div><span>Map ADD to its kernel</span><b aria-hidden="true">↓</b></div></div>
+
+  <div class="execution-stage">
+    <span class="stage-name">GPU execution</span>
+    <div class="kernel-sequence">
+      <div class="kernel"><span class="launch-number">1</span><strong>Matmul kernel</strong><span>Read x, W<br/>Write t</span><div class="tile-grid" aria-hidden="true">{Array.from({length:12},()=> <i></i>)}</div></div>
+      <div class="buffer"><span>t</span><b aria-hidden="true">→</b><small>Intermediate<br/>GPU buffer</small></div>
+      <div class="kernel"><span class="launch-number">2</span><strong>Add kernel</strong><span>Read t, b<br/>Write y</span><div class="bias-add" aria-hidden="true">t + b = y</div></div>
+    </div>
+    <div class="execution-note"><span aria-hidden="true">↳</span> Launch matmul first. Then launch add. The result is the linear layer.</div>
+  </div>
+
+  <figcaption>The unfused path: the frontend composes two UOps, and the runtime calls their kernels in dependency order. Fusion can later fold the bias add into the matmul’s epilogue.</figcaption>
+</figure>
+<style>
+.compiler-flow{line-height:1.5;--flow-mint:var(--line);--flow-blue:var(--muted);--flow-gold:var(--line)}.stage-name{display:block;font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--flow-blue)}.nn-source{text-align:center}.nn-source strong{display:block;font:500 36px var(--display);margin:12px 0;color:var(--line)}.source-description{display:block;font-size:15px;color:var(--flow-blue)}.equation{display:inline-block;margin-top:18px;padding:8px 26px;border-bottom:1.5px solid var(--line);font:22px var(--mono);color:var(--flow-mint)}.lowering{text-align:center;font-size:13px;color:var(--flow-blue);margin-top:24px}.lowering svg{display:block;width:100%;height:45px;fill:none;stroke:var(--flow-blue);stroke-width:1.3}.uop-stage>.stage-name{text-align:center;margin:4px 0 15px}.uop-pair,.kernel-sequence{display:grid;grid-template-columns:1fr 78px 1fr;align-items:center}.uop-node{padding:20px 12px;border:1.5px solid var(--line);text-align:center;}.uop-node strong{display:block;font:500 27px var(--display);color:var(--flow-mint)}.uop-node>span{display:block;font-size:22px;margin-top:6px}.uop-node small{display:block;font-size:12px;color:var(--flow-blue);margin-top:7px}.dependency{text-align:center;color:var(--flow-mint)}.dependency>span{display:block;font-size:16px}.dependency b{font-size:27px;font-weight:400;line-height:1}.mapping{display:grid;grid-template-columns:1fr 1fr;gap:78px;text-align:center;padding:15px 0 12px}.mapping>div{display:flex;flex-direction:column;font-size:12px;color:var(--flow-blue);gap:3px}.mapping b{font-size:29px;line-height:1;font-weight:400;color:var(--flow-mint)}.execution-stage{border:1px dashed var(--line-2);padding:20px 14px}.execution-stage>.stage-name{margin-bottom:18px}.kernel{position:relative;padding:16px 12px;border:1px dashed var(--line-2);min-height:185px;}.launch-number{display:block;color:var(--flow-blue);font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;margin-bottom:7px}.launch-number::before{content:'Launch '}.kernel strong{display:block;font:500 25px var(--display)}.kernel>span:not(.launch-number){display:block;font-size:13px;color:var(--flow-blue);margin-top:9px}.tile-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:76px;margin-top:15px}.tile-grid i{height:9px;background:repeating-linear-gradient(-45deg,var(--line-2) 0 1px,transparent 1px 3px);border:1px solid var(--line-2)}.bias-add{font-size:22px;color:var(--flow-gold);margin-top:14px}.buffer{text-align:center;color:var(--flow-gold)}.buffer>span{display:block;font-size:21px}.buffer>b{display:block;font-size:29px;line-height:1;font-weight:400}.buffer small{display:block;color:var(--flow-blue);font-size:10px;line-height:1.4;margin-top:10px}.execution-note{display:flex;gap:10px;color:var(--flow-blue);font-size:13px;margin-top:20px}.execution-note>span{color:var(--flow-gold)}.compiler-flow figcaption{text-align:left;font-size:13px;color:var(--flow-blue);line-height:1.6;margin-top:24px}@media(max-width:480px){.nn-source strong{font-size:32px}.source-description{font-size:14px}.uop-pair,.kernel-sequence{grid-template-columns:1fr 45px 1fr}.uop-node{padding:16px 5px}.uop-node small{font-size:11px}.uop-node>span{font-size:19px}.mapping{gap:45px}.mapping span{font-size:10px}.execution-stage{padding:15px 8px}.kernel{padding:12px 8px;min-height:185px}.kernel strong{font-size:22px}.kernel>span:not(.launch-number){font-size:12px}.buffer small{font-size:9px}.bias-add{font-size:18px}.lowering>span{font-size:12px}.lowering svg{height:35px}.equation{font-size:23px}}
+</style>

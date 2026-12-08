@@ -1,0 +1,73 @@
+---
+const build = [
+  { tone: 'added', title: 'Model + GPU kernels', note: 'Mojo forward pass, packed Bonsai weights, shared max.gpu APIs.' },
+  { tone: 'reused', title: 'Mojo compiler + LLVM', note: 'Existing frontend, optimizations, and offload infrastructure.' },
+  { tone: 'added', title: 'ARM64 + OpenCL artifacts', note: 'Native host code; new backend emits kernel bundles and argument metadata.' },
+];
+const phone = [
+  { tone: 'reused', title: 'Forward → DeviceContext', note: 'Native model orchestration through existing buffer, stream, and event APIs.' },
+  { tone: 'added', title: 'OpenCL runtime plugin', note: 'Implements the MAX HAL: load, allocate, dispatch, synchronize.' },
+  { tone: 'vendor', title: 'OpenCL driver → GPU', note: 'Vendor compiles OpenCL C; Adreno or generic kernels execute.' },
+];
+---
+<figure class="android-architecture drawing" aria-labelledby="architecture-title">
+  <div class="fig-cap"><span class="fig-no"></span><span>Direct Mojo inference</span></div>
+  <strong class="fig-title" id="architecture-title">What actually runs on Android?</strong>
+  <div class="architecture-key" aria-label="Component ownership">
+    <span><i class="added"></i>Added in this fork</span>
+    <span><i class="reused"></i>Reused Modular</span>
+    <span><i class="vendor"></i>Vendor-provided</span>
+  </div>
+
+  <div class="pipeline">
+    <section class="lane" aria-label="Development host: compile and export">
+      <div class="lane-heading"><strong>Development host</strong><span>Compile and export</span></div>
+      <ol class="flow">
+        {build.map(step => <li class:list={['step', step.tone]}>
+          <span class="flow-marker" aria-hidden="true"></span>
+          <span class="sr-only">{step.tone === 'added' ? 'Added in this fork. ' : 'Reused Modular. '}</span>
+          <strong>{step.title}</strong><small>{step.note}</small>
+        </li>)}
+      </ol>
+    </section>
+
+    <div class="handoff"><span aria-hidden="true">↓</span><strong>Deploy native code + kernel bundles</strong><span>Build artifacts cross this boundary</span></div>
+
+    <section class="lane" aria-label="Android phone: load and execute">
+      <div class="lane-heading"><strong>Android phone</strong><span>Load and execute</span></div>
+      <ol class="flow">
+        {phone.map(step => <li class:list={['step', step.tone]}>
+          <span class="flow-marker" aria-hidden="true"></span>
+          <span class="sr-only">{step.tone === 'added' ? 'Added in this fork. ' : step.tone === 'vendor' ? 'Vendor-provided. ' : 'Reused Modular. '}</span>
+          <strong>{step.title}</strong><small>{step.note}</small>
+        </li>)}
+      </ol>
+    </section>
+  </div>
+
+  <figcaption>Export and tokenization stay on the host. MAX graph execution was validated separately; the headline benchmark follows the direct path above.</figcaption>
+</figure>
+
+<style>
+.architecture-key{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 24px;color:var(--muted);font:12px var(--mono)}
+.architecture-key>span{display:inline-flex;align-items:center;gap:8px}
+.architecture-key i,.flow-marker{display:block;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);flex-shrink:0}
+.architecture-key .added,.added>.flow-marker{background:var(--line)}
+.architecture-key .vendor,.vendor>.flow-marker{background:repeating-linear-gradient(-45deg,var(--line) 0 1.2px,var(--paper) 1.2px 3.5px)}
+.lane-heading{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+.lane-heading>strong{font:700 17px var(--sans)}
+.lane-heading>span{font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.flow{display:grid;grid-template-columns:1fr 1fr 1.13fr;gap:22px;list-style:none;margin:0;padding:0}
+.step{position:relative;padding-top:18px;margin:0!important;min-width:0}
+.flow-marker{position:absolute;top:0;left:0;z-index:1}
+.step:not(:last-child)::before{content:'';position:absolute;left:16px;right:-12px;top:5px;border-top:1px solid var(--line-2)}
+.step:not(:last-child)::after{content:'';position:absolute;right:-12px;top:2px;width:6px;height:6px;border-top:1px solid var(--line);border-right:1px solid var(--line);transform:rotate(45deg)}
+.step>strong{display:block;font-size:15px;font-weight:700;line-height:1.3}
+.step>small{display:block;margin-top:6px;font-size:12.5px;line-height:1.55;color:var(--muted);max-width:32ch;text-wrap:pretty}
+.handoff{display:flex;align-items:center;gap:10px;margin:22px calc(-1 * var(--pad));padding:10px var(--pad);border-top:1.5px dashed var(--line-2);border-bottom:1.5px dashed var(--line-2);font:12px var(--mono);color:var(--muted)}
+.handoff>span:first-child{font:18px/1 var(--sans);color:var(--line)}
+.handoff>strong{font:700 13px var(--sans);color:var(--line)}
+.handoff>span:last-child{margin-left:auto;font-size:11px}
+@media(max-width:900px){.flow{gap:18px}}
+@media(max-width:580px){.flow{grid-template-columns:1fr;gap:16px}.step{padding:0 0 0 22px}.flow-marker{top:4px}.step:not(:last-child)::before{left:4.5px;top:18px;bottom:-14px;right:auto;border-top:0;border-left:1px solid var(--line-2)}.step:not(:last-child)::after{display:none}.step>small{max-width:46ch;margin-top:4px}.handoff{flex-wrap:wrap;gap:8px}.handoff>span:last-child{display:none}}
+</style>

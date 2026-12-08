@@ -1,0 +1,106 @@
+---
+title: Terminal with GUI Primitives
+shortTitle: Terminal with GUI primitives
+pubDate: 2026-04-09
+layers: [interfaces]
+updatedDate: 2026-04-09
+description: TBD
+heroImage: ../../assets/hero_image_5.jpg
+audioPath: https://tts.apurva-mishra.com/tts_4.m4a
+audioType: audio/mp4
+---
+import Image from '../../components/Image.astro'
+import model_context from '../../assets/model_context.svg';
+import subagent_loop from '../../assets/subagent_loop.svg';
+import compaction from '../../assets/compaction.svg';
+import context_hierarchy from '../../assets/context_hierarchy.svg';
+import ai_mode from '../../assets/ai-mode.png';
+
+import theo_workflow from '../../assets/6/theo_workflow.jpeg';
+
+
+<Image src={theo_workflow} label="Worflow consisting of multiple projects running in parallel" />
+
+Recently [\@theo](https://x.com/theo) shared [an article](https://x.com/theo/status/2018091358251372601) desribing
+how we as developers are working on multiple projects in paralel and how the current tools are not built for it.
+Which further prompted him to start using [Cmux](https://github.com/manaflow-ai/cmux).
+
+In this blog I describe how we can take the idea further!
+
+
+Lets first establish a shared context of understanding between me and you 🫵.
+
+## Terminal
+Most terminals have single level of hierarchy in the form of tabs. Each tab has two states:
+1. Shell mode
+   A command-line shell (such as Bash or Nushell) which accepts user input and executing commands.
+2. Full-screen (raw) mode
+   A program (such as Vim or btop) takes control of the terminal display using raw input/output, managing the entire screen and handling input directly.
+
+The important distinction is that the terminal itself supports these modes but does not come with the program like Bash/Vim builtin. It exposes these primitives
+and on top of which other program are built.
+
+## IDE
+As the name suggests, its an "Integrated" Developement Environment. So the important distinction being that it comes with most of the programs builtin.
+There are plugins which provide some extension, however the core experiences like the code editor, terminal, file explorer, agent pane are all first class citizens.
+
+# How Cmux solves the problem ?
+
+Now we come back to Cmux. It sits in between a Terminal and an IDE.
+
+First it provides a double level of hierarchy.
+1. Workspaces: which cleanly map to projects from Theo's diagram
+2. Panes: which are like tabs
+
+In Theo's diagram, we still have the Browser and IDE.
+So what Cmux guys add another ability to the tabs. Now a tab an also be a web viewer.
+And if you are a terminal user, you can get away with most of what an IDE does inside a terminal.
+Problem mostly solved! Now it has the double hierarchy required for the workflow while covering all the bases.
+
+# How can we make it better ?
+
+Based on the shared context we established, Cmux is an ugly child of a Terminal and an IDE. Let me explain.
+
+A terminal is all about exposing primitives and an IDE is all about integrating everything into one.
+Cmux exposes the primitives of a terminal, while working like an IDE by also making an exception and including the web viewer in the host.
+
+We can do better!
+
+# Proposed Design
+We can improve this by going back to the roots of a terminal and exposing primitives for a GUI.
+Finally I decide on two new primitives for a terminal:
+1. Shared Pixel Buffer
+2. Embedded View
+
+## Shared Pixel Buffer
+This primitive is inspired by the wayland compositor. 
+The way wayland works is that there are shared pixel buffer between the compositor and each client.
+The client simply has to make sure that it render stuff into the pixel buffer. The client can use any method for the task.
+The compositor manages which pixel buffer and how much of that content is shown.
+
+In similar fashion the compositor receives all the inputs and the decides how they are shared with the client.
+
+We do something similar. Each hosted application can do whatever it what, that only contract we care about is the pixel buffer which would be composited when its associated tab is focused.
+Similarly the host receives inputs from the OS which we pass onto the focused client.
+
+## Embedded View
+This is special to MacOS. In previous case, everything passed through the host.
+In the embedded view, the host still manages which tab if focused and their life cycle.
+However, it does not manage the rendering or the inputs. Its mostly acts as a mean of handshake
+between the hosted application and the AppKit.
+
+My intuition to think about the two cases is as follows: 
+
+In the embedded view the host is letting the child directly talk to AppKit.
+Whereas in the shared pixel buffer model, the child is seperate and talks through the host.
+
+For example in the shared pixel buffer model, the host can add shaders before it shows the shared buffer.
+But in the embedded view that would not be possible.
+
+# Demos
+
+## Rust based Applications
+
+## Web View
+
+## Electon Apps!

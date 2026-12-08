@@ -1,0 +1,30 @@
+---
+import ChartFrame from './ChartFrame.astro';
+const steps=[
+ {date:'Oct 23',name:'First foothold',note:'Mojo ARM64 matrix multiply runs on the phone',rate:null},
+ {date:'Oct 24',name:'Bonsai generates text',note:'Early paired generation baseline',rate:15.13},
+ {date:'Oct 24',name:'First vectorization pass',note:'Paired generation check after SIMD changes',rate:29.00},
+ {date:'Oct 25',name:'Compact the scales',note:'53.25 → 58.07 in the matched short decode pair',rate:58.07},
+ {date:'Oct 25',name:'Reduce partials, split recurrent work',note:'Selected eight-way direct variant; cooled tuning runs',rate:67.60},
+ {date:'Oct 26',name:'Rebuild and measure tg128',note:'68.41 ± 5.79, three separate processes',rate:68.41},
+];
+---
+<ChartFrame title="Four days, from a matrix multiply to ~70 tok/s" subtitle="Bonsai 2 2B · S26" caption="Development milestones in order">
+ <div class="journey-steps">{steps.map(step=><div class="milestone">
+  <div class="milestone-copy"><span class="milestone-date">{step.date}</span><div><strong>{step.name}</strong><small>{step.note}</small></div></div>
+  {step.rate === null ? <div class="first-pass">CPU probe passed</div> : <div class="bar-track"><div class="bar" style={`width:${step.rate/80*100}%`}></div><span style={`left:${step.rate/80*100}%`}>{step.rate.toFixed(2)}</span></div>}
+ </div>)}</div>
+</ChartFrame>
+<style>
+.journey-steps{display:grid;gap:20px}
+.milestone{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;align-items:center}
+.milestone-copy{display:grid;grid-template-columns:52px 1fr;gap:12px}
+.milestone-date{font:12px/1.6 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.milestone-copy strong{font-size:15px;font-weight:700}
+.milestone-copy small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
+.bar-track{position:relative;margin-right:56px;height:22px;border-left:1px solid var(--line-2)}
+.bar{height:100%;background:var(--line)}
+.bar-track>span{position:absolute;padding-left:9px;top:2px;font:13px var(--mono);color:var(--line);white-space:nowrap}
+.first-pass{font:12px var(--mono);color:var(--muted);border-bottom:1px dashed var(--line-2);padding-bottom:6px}
+@media(max-width:600px){.milestone{grid-template-columns:1fr;gap:10px}.bar-track,.first-pass{margin-left:64px}}
+</style>

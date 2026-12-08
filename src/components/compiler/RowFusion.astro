@@ -1,0 +1,42 @@
+---
+const ops = [
+  {name:'max', uop:'REDUCE_MAX', result:'m'},
+  {name:'subtract', uop:'SUB', result:'z'},
+  {name:'exp', uop:'EXP', result:'e'},
+  {name:'sum', uop:'REDUCE_SUM', result:'s'},
+  {name:'divide', uop:'DIV', result:'y'},
+];
+---
+<figure class="row-fusion drawing">
+  <div class="fig-cap"><span class="fig-no"></span><span>Same softmax computation, two execution plans</span></div>
+  <strong class="fig-title">Keep the row. Lose the round-trips.</strong>
+
+  <div class="plan-heading"><strong>Without row fusion</strong><span>5 launches</span></div>
+  <div class="unfused-plan">
+    <div class="boundary"><span>Input row</span><b>x</b></div>
+    <div class="launch-chain">
+      {ops.map((op,i) => <div class="launch-step">
+        <div class="separate-kernel"><span class="launch-label">Launch {i+1}</span><strong>{op.name}</strong></div>
+        {i !== 4 && <div class="memory-hop"><span aria-hidden="true">↓</span><div class="buffer-mark"><b>{op.result}</b><small>Write to GPU memory</small></div><span class="read-label">Read for a later operation ↓</span></div>}
+      </div>)}
+    </div>
+    <div class="boundary"><span>Output row</span><b>y</b></div>
+  </div>
+
+  <div class="fusion-bridge"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 5v10l12 10 12-10V5M20 25v10m-6-6 6 6 6-6"/></svg><span>Recognize a private last-axis chain.<br/><strong>Emit its UOps together.</strong></span></div>
+
+  <div class="plan-heading"><strong>With row fusion</strong><span class="single-launch">1 launch</span></div>
+  <div class="fused-plan">
+    <div class="row-transfer"><span>GPU memory</span><strong>Load input row x</strong><b aria-hidden="true">↓</b></div>
+    <div class="fused-kernel">
+      <div class="kernel-heading"><span>One generated Metal kernel</span><strong>32 threads cooperate on the row</strong></div>
+      <div class="register-chain">{ops.map((op,i) => <div class="register-step"><div><strong>{op.name}</strong><small>{op.uop}</small></div>{i !== 4 && <span class="op-arrow" aria-hidden="true">→</span>}</div>)}</div>
+      <div class="register-note"><span class="register-symbol" aria-hidden="true">{Array.from({length:8},()=> <i></i>)}</span><span>Intermediate values stay in registers.<br/>Reductions communicate within the simdgroup.</span></div>
+    </div>
+    <div class="row-transfer output"><b aria-hidden="true">↓</b><strong>Store output row y</strong><span>GPU memory</span></div>
+  </div>
+  <figcaption>Schematic of a qualifying softmax row. Unfused operations exchange intermediate buffers; the fused kernel keeps the chain on chip. The same structural rule can cover layer norm and L2 norm. Shared values and unsupported layouts still use the existing paths.</figcaption>
+</figure>
+<style>
+.row-fusion{line-height:1.5;--fusion-mint:var(--line);--fusion-blue:var(--muted);--fusion-gold:var(--muted)}.plan-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 14px}.plan-heading>strong{font-size:18px;font-weight:500}.plan-heading>span{font:12px var(--mono);padding:4px 12px;border:1px dashed var(--line-2);color:var(--fusion-gold)}.plan-heading>.single-launch{border:1.5px solid var(--line);color:var(--fusion-mint)}.unfused-plan{padding:18px;border:1px solid var(--line-2);}.boundary{display:flex;align-items:center;justify-content:center;gap:10px;font-size:12px;color:var(--fusion-blue)}.boundary>b{font-size:18px;font-weight:500;color:var(--line)}.launch-chain{display:flex;flex-direction:column;align-items:center;margin:15px 0}.launch-step{width:100%;max-width:400px}.separate-kernel{display:flex;gap:22px;align-items:center;border:1px dashed var(--line-2);padding:9px 16px;}.launch-label{font:11px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--fusion-gold);min-width:55px}.separate-kernel>strong{font-size:19px;font-weight:500}.memory-hop{display:flex;flex-direction:column;align-items:center;color:var(--fusion-blue);font-size:14px;line-height:1.3;padding:4px 0 7px}.buffer-mark{display:flex;align-items:center;gap:12px;padding:5px 14px;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2);margin:4px 0}.buffer-mark>b{font-size:16px;font-weight:400;color:var(--fusion-gold)}.buffer-mark>small,.read-label{font-size:10px}.fusion-bridge{display:flex;align-items:center;justify-content:center;gap:17px;margin:26px 0;font-size:13px;color:var(--fusion-blue)}.fusion-bridge svg{width:38px;height:38px;stroke:var(--fusion-mint);stroke-width:1.3;fill:none}.fusion-bridge strong{font-weight:500;color:var(--fusion-mint)}.fused-plan{padding:18px;border:1px solid var(--line-2);}.row-transfer{text-align:center;display:flex;flex-direction:column;align-items:center}.row-transfer>span{font-size:11px;color:var(--fusion-blue)}.row-transfer strong{font-size:15px;font-weight:500}.row-transfer>b{font-size:25px;font-weight:400;color:var(--fusion-mint);line-height:1.7}.fused-kernel{border:1.5px solid var(--line);padding:20px 14px}.kernel-heading{text-align:center}.kernel-heading>span{display:block;font-size:12px;color:var(--fusion-mint)}.kernel-heading strong{display:block;font:500 25px var(--display);margin-top:5px}.register-chain{display:flex;justify-content:center;align-items:center;gap:10px;margin:26px 0}.register-step{display:contents}.register-step>div{text-align:center;min-width:0}.register-step strong{display:block;font-size:18px;font-weight:500}.register-step small{display:block;color:var(--fusion-blue);font:10px var(--mono);margin-top:5px}.op-arrow{font-size:20px;color:var(--fusion-mint)}.register-note{display:flex;align-items:center;justify-content:center;gap:15px;border-top:1px dashed var(--line-3);padding-top:16px;color:var(--fusion-blue);font-size:12px}.register-symbol{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;width:45px;flex-shrink:0}.register-symbol i{height:9px;background:repeating-linear-gradient(-45deg,var(--line-2) 0 1px,transparent 1px 3px);border:1px solid var(--line-2)}.row-fusion figcaption{text-align:left;color:var(--fusion-blue);font-size:13px;line-height:1.6;margin-top:24px}@media(max-width:600px){.register-chain{flex-direction:column;gap:6px;margin:20px 0}.register-step>div{display:flex;align-items:baseline;justify-content:space-between;gap:15px;width:170px}.register-step small{margin:0}.op-arrow{transform:rotate(90deg);font-size:19px;line-height:1}.kernel-heading strong{font-size:23px}}@media(max-width:480px){.unfused-plan,.fused-plan{padding:14px 10px}.plan-heading>strong{font-size:17px}.register-note{gap:10px;font-size:11px}.fused-kernel{padding:18px 10px}}
+</style>

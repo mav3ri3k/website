@@ -1,0 +1,43 @@
+---
+const steps = [
+  ['First end-to-end run',147.6,'Naive GEMM; 643 kernels; fusion off'],
+  ['Enable fusion',127.6,'643 → 332 kernels; fusion stays on below'],
+  ['Tile the matmul',93,'64 × 64 simdgroup GEMM'],
+  ['Keep buffers resident',62,'Stop copying 345 MB of weights'],
+  ['Parallelize reductions',24.9,'Cooperate across a row; float4 loads'],
+  ['Rewrite the epilogue',24.5,'A useful cleanup, barely a speedup'],
+  ['Cache the execution plan',18.1,'Build pipelines and schedule once'],
+  ['Fuse private row chains',13.6,'332 kernels become 164'],
+];
+---
+<figure class="journey drawing">
+  <div class="fig-cap"><span class="fig-no"></span><span>Batch 1 latency · lower is better</span></div>
+  <strong class="fig-title">The weekend, one bottleneck at a time</strong>
+  <div class="chart-key"><span><i class="k-box fill-ours"></i>Compiler</span><span><i class="k-target"></i>80% target ≈ 16 ms</span><span><i class="k-mlx"></i>MLX ≈ 12.7 ms</span></div>
+  <div class="timeline">
+    {steps.map(([name,time,note], i) => <div class="milestone">
+      <div class="step-copy"><span class="step-index">{i+1}</span><div><strong>{name}</strong><small>{note}</small></div></div>
+      <div class="bar-track"><div class="target-line"></div><div class="mlx-line"></div><div class="bar" style={`width:${Number(time)/147.6*100}%`}><span>{time} ms</span></div></div>
+    </div>)}
+  </div>
+  <figcaption>Optimization order as a timeline. All tests used the same set of captures from Cyberpunk 2077. Final matched pass: 13.52 ms compiler, 13.38 ms MLX.</figcaption>
+</figure>
+<style>
+/* Target lines are marked by hand on the print, so they are grease pencil. */
+.chart-key{display:flex;gap:8px 22px;flex-wrap:wrap;font:12px var(--mono);color:var(--muted);margin:0 0 18px}
+.chart-key span{display:inline-flex;align-items:center;gap:8px}
+.k-target,.k-mlx{display:inline-block;height:14px;border-left:2px dashed var(--pencil)}
+.k-mlx{border-left:2px dotted var(--pencil)}
+.milestone{display:grid;grid-template-columns:250px 1fr;gap:16px;align-items:center;min-height:62px}
+.step-copy{display:flex;gap:12px;align-items:baseline}
+.step-index{font:12px var(--mono);color:var(--muted);min-width:1ch}
+.step-copy strong{font-size:15px;font-weight:700}
+.step-copy small{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
+.bar-track{position:relative;height:24px;padding-right:80px;border-left:1px solid var(--line-2)}
+.bar{position:relative;height:100%;background:var(--line);min-width:4px}
+.bar span{position:absolute;z-index:2;left:100%;top:2px;margin-left:5px;padding:2px 4px;background:var(--paper);white-space:nowrap;font:13px var(--mono);color:var(--line)}
+.target-line,.mlx-line{position:absolute;top:-19px;bottom:-19px;left:calc((100% - 80px)*.1084);border-left:2px dashed var(--pencil);z-index:1;pointer-events:none}
+.mlx-line{left:calc((100% - 80px)*.0860);border-left-style:dotted}
+@media(max-width:900px){.milestone{grid-template-columns:1fr;gap:8px;margin:20px 0}.step-copy small{display:inline;margin-left:10px}.bar-track{margin-left:22px}.target-line,.mlx-line{top:-4px;bottom:-4px}}
+@media(max-width:480px){.step-copy small{display:block;margin-left:0}}
+</style>

@@ -1,63 +1,27 @@
 ---
 import Base from '../layouts/Base.astro';
-import BaseHead from '../components/BaseHead.astro';
-import { SITE_DESCRIPTION } from '../consts';
----
+import StackSection from '../components/StackSection.astro';
+import SectionHead from '../components/SectionHead.astro';
+import SheetIndex from '../components/SheetIndex.astro';
+import { getPosts, stackItems } from '../lib/stack';
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title="Home" description={SITE_DESCRIPTION} image={undefined} />
-	</head>
-	<body>
-		<Base pageTitle="Home">
-			<article>
-				<h1>Apurva Mishra</h1>
-				<p>
-					I build ML systems at the compiler–model boundary.
-				</p>
-				<p>
-					Currently deep in ML systems + compiler workflows.
-					Thinking a lot about eval correctness, data quality, and reproducible training loops.
-				  If you’re working on ML systems or LLM infra, I’d love to collaborate.
-				</p>
-				<h2>Selected Works</h2>
-				<ul class="post-list">
-					<li class="post-item">
-						<time class="post-date" datetime="2024-10-07">October 7, 2024</time>
-						<a href="https://summerofcode.withgoogle.com/archive/2024/projects/kXG0mZoj" class="post-link">Google Summer of Code in Rust Compiler</a>
-						<p>Add experimental support to Rust compiler for running procedural macros in WebAssembly.</p>
-					</li>
-					<li class="post-item">
-						<time class="post-date" datetime="2025-12-03">December 3, 2025</time>
-						<a href="https://github.com/mav3ri3k/jax-models" class="post-link">JAX Models</a>
-						<p>Hand-written JAX models across language, vision, and chess experiments.</p>
-						<p>
-							[ <a href="https://github.com/mav3ri3k/jax-models">Code</a> ]
-							[ <a href="https://colab.research.google.com/drive/1knhMolrlt2-UHq4J5W1VV3dpiCFKZXSG">Colab (LLM Demo)</a> ]
-							[ <a href="https://colab.research.google.com/drive/1A0M4ituAViVedqs8YU0WWUomBrc4wTjD">Colab (ViT Demo)</a> ]
-							[ <a href="https://static.apurva-mishra.com/Playing_Video_Games_using_DL_Models.pdf">Technical Report (Chess EBM Model)</a> ]
-						</p>
-					</li>
-					<li class="post-item">
-						<time class="post-date" datetime="2025-01-01">January 1, 2025</time>
-						<a href="https://github.com/mav3ri3k/typ-browser" class="post-link">typ-browser</a>
-						<p>A simple browser made using SwiftUI and Rust. It uses Typst as the document format instead of HTML.</p>
-					</li>
-				</ul>
-				<h2>News</h2>
-				<ul class="post-list">
-					<li class="post-item">
-						<time class="post-date">December 5, 2025</time>
-						<p><strong>ML Intern at IIT Hyderabad</strong></p>
-						<p>At IIT Hyderabad, I am building and iterating on a vulnerability-detection training pipeline, focusing on evaluation reliability and synthetic-data strategy.</p>
-					</li>
-					<li class="post-item">
-						<time class="post-date">October 7, 2024</time>
-						<p>Completed Google Summer of Code on the topic <a href="https://summerofcode.withgoogle.com/archive/2024/projects/kXG0mZoj">Sandboxed and Deterministic Proc Macro using Wasm</a> in the Rust compiler</p>
-					</li>
-				</ul>
-			</article>
-		</Base>
-	</body>
-</html>
+const posts = await getPosts();
+const items = stackItems(posts);
+---
+<Base pageTitle="Home">
+	<section class="hero" aria-labelledby="intro">
+		<h1 id="intro">Hi, I’m Apurva.</h1>
+		<p class="lead">I’m an MSCS student at Columbia University, focusing on model architectures and inference systems across the software-hardware layer.</p>
+		<div class="cta-row">
+			<a class="cta" href="mailto:apurva.jpr@gmail.com">Let’s compare notes</a>
+			<span class="hand" aria-hidden="true"><span class="arr-l">←</span><span class="arr-u">↖</span> always open</span>
+		</div>
+	</section>
+
+	<StackSection items={items} />
+
+	<SectionHead mark="B" id="index-h" title="Sheet index" link={{ label: 'All writing', href: '/posts/' }} />
+	<section aria-labelledby="index-h">
+		<SheetIndex posts={posts} />
+	</section>
+</Base>

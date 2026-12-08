@@ -1,20 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
-import BaseHead from '../components/BaseHead.astro';
 ---
-
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title="404 - Page Not Found" description="Page not found" />
-	</head>
-	<body>
-		<Base pageTitle="404">
-			<article>
-				<h1>404</h1>
-				<p><strong>Page not found</strong></p>
-				<p>The page you're looking for doesn't exist or has been moved.</p>
-			</article>
-		</Base>
-	</body>
-</html>
+<Base pageTitle="Sheet not found">
+	<section class="hero" aria-labelledby="nf-h">
+		<h1 id="nf-h">Sheet not found.</h1>
+		<p class="lead">This page isn’t in the set. It may have moved, or the link has a typo.</p>
+		<div class="cta-row"><a class="cta" href="/">Back to the index</a></div>
+	</section>
+</Base>

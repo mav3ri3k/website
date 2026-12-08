@@ -1,0 +1,33 @@
+---
+/** Posts listed as a drawing's sheet index. The newest sheet is circled by hand. */
+import { sheetNo, type Post } from '../lib/stack';
+
+interface Props {
+	posts: Post[];
+}
+const { posts } = Astro.props;
+const newest = posts[0]?.id;
+const issued = (d: Date) => d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
+---
+<table class="index">
+	<thead><tr><th>Sheet</th><th>Title</th><th class="r">Issued</th></tr></thead>
+	<tbody>
+		{posts.map((post) => (
+			<tr>
+				<td>{sheetNo(post)}</td>
+				<td>
+					{post.id === newest ? (
+						<span class="marked">
+							<a href={`/posts/${post.id}/`}>{post.data.title}</a>
+							<svg class="scribble" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M14 30C4 18 30 5 100 4C160 3 198 10 196 22C194 34 150 38 96 37C40 36 4 31 6 17C6 6 26 0 56 -2" /></svg>
+							<span class="hand" aria-hidden="true">new!</span>
+						</span>
+					) : (
+						<a href={`/posts/${post.id}/`}>{post.data.title}</a>
+					)}
+				</td>
+				<td><time datetime={post.data.pubDate.toISOString()}>{issued(post.data.pubDate)}</time></td>
+			</tr>
+		))}
+	</tbody>
+</table>

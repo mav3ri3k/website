@@ -1,0 +1,16 @@
+---
+/** Section heading drawn as a centre line: circled mark, title, long-dash-short-dash rule. */
+interface Props {
+	mark: string;
+	title: string;
+	id: string;
+	link?: { label: string; href: string };
+}
+const { mark, title, id, link } = Astro.props;
+---
+<div class="cl">
+	<b aria-hidden="true">{mark}</b>
+	<h2 id={id}>{title}</h2>
+	{link && <a href={link.href}>{link.label}</a>}
+	<slot />
+</div>

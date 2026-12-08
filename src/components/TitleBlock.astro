@@ -1,0 +1,47 @@
+---
+/** The drawing's title block: who drew it, the sheets (navigation), stamp, contact, sign-off. */
+import Signature from './Signature.astro';
+
+interface Props {
+	currentPath: string;
+	sheet: string;
+	sheetCount: number;
+	issued: Date;
+}
+const { currentPath, sheet, sheetCount, issued } = Astro.props;
+const total = String(sheetCount).padStart(2, '0');
+const nav = [
+	{ href: '/', label: 'Home', ref: '00' },
+	{ href: '/posts/', label: 'Writing', ref: `01–${total}` },
+	{ href: '/dope/', label: 'Dope', ref: '—' },
+	{ href: 'https://github.com/mav3ri3k', label: 'GitHub', ref: 'ext' },
+];
+const isCurrent = (href: string) => (href === '/' ? currentPath === '/' : href.startsWith('/') && currentPath.startsWith(href));
+const stampDate = issued.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }).toUpperCase();
+---
+<aside class="tb" aria-label="Title block">
+	<div class="owner">
+		<span class="label">Drawn by</span>
+		<a href="/" class="owner-name">Apurva Mishra</a>
+		<small>MSCS, Columbia University</small>
+	</div>
+	<div>
+		<span class="label">Sheets</span>
+		<nav aria-label="Main">
+			{nav.map((n) => (
+				<a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}><em>{n.label}</em> <span>{n.ref}</span></a>
+			))}
+		</nav>
+	</div>
+	<div class="grow">
+		<div class="stamp" aria-label={`Issued for review, ${stampDate}`}><b>ISSUED</b>FOR REVIEW · {stampDate}</div>
+	</div>
+	<div>
+		<span class="label">Contact</span>
+		<a href="mailto:apurva.jpr@gmail.com">Email</a>&nbsp;&nbsp;<a href="https://x.com/mav3ri3k">X</a>&nbsp;&nbsp;<a href="/rss.xml">RSS</a>
+	</div>
+	<div class="grid2">
+		<div class="signed"><span class="label">Signed</span><Signature /></div>
+		<div><span class="label">Sheet</span><span class="mono">{sheet} / {total}</span></div>
+	</div>
+</aside>

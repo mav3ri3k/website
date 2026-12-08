@@ -24,3 +24,9 @@ pnpm-debug.log*
 .idea/
 
 tts/*
+
+# Local design worktrees
+.design-worktrees/
+
+# Local design mockups (not part of the site)
+design-iterations/

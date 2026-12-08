@@ -1,0 +1,34 @@
+---
+import ChartFrame from './ChartFrame.astro';
+interface Props { kind: 'qwen' | 'traffic' | 'mali-queue'; }
+const datasets={
+ qwen:{legend:{ours:'Mojo',base:'Prism reference'},title:'The work that has not transferred yet',subtitle:'S26 · decode tokens/s ↑',caption:'Baseline mixed Q4_K_M ports, tg128, mean of three samples. Qwen3 uses the qualified Prism/Vulkan reference with both workaround flags; Qwen3.5 uses its valid Prism/OpenCL reference. These models did not receive the Bonsai tuning effort.',groups:[
+  {name:'Qwen3 · 1.7B',max:52,unit:'tok/s',bars:[{name:'Mojo',value:8.56,label:'8.56 ± 0.47',tone:'ours'},{name:'Vulkan',value:46.47,label:'46.47 ± 1.58',tone:'base'}]},
+  {name:'Qwen3.5 · 2B',max:52,unit:'tok/s',bars:[{name:'Mojo',value:8.54,label:'8.54 ± 0.53',tone:'ours'},{name:'OpenCL',value:28.15,label:'28.15 ± 3.52',tone:'base'}]},
+ ]},
+ traffic:{title:'Make each token move less data',subtitle:'S26 · counter-guided MAX tuning',caption:'Matched profiles from the eight-way projection/recurrent tuning pass. GPU time sums kernel durations; traffic is calibrated counter data. Throughput is from three interleaved, cooled cycles with thermal status 0. These are local before/after measurements, not a decomposition of the final benchmark.',groups:[
+  {name:'GPU kernel time per token',max:18,unit:'ms',bars:[{name:'Before',value:15.864,label:'15.86 ms',tone:'base'},{name:'After',value:12.941,label:'12.94 ms',tone:'ours'}]},
+  {name:'Memory traffic per token',max:740,unit:'MB',bars:[{name:'Before',value:659.01,label:'659 MB',tone:'base'},{name:'After',value:578.65,label:'579 MB',tone:'ours'}]},
+  {name:'Matched unprofiled decode throughput',max:74,unit:'tok/s',bars:[{name:'Before',value:56.84,label:'56.84 tok/s',tone:'base'},{name:'After',value:64.35,label:'64.35 tok/s',tone:'ours'}]},
+ ]},
+ 'mali-queue':{title:'Same model. A very different queue.',subtitle:'Mali · 2B decode tokens/s ↑',caption:'',groups:[
+  {name:'OpenCL command submission',max:12,unit:'tok/s',bars:[{name:'Flush off',value:1.746,label:'1.75',tone:'base'},{name:'Flush on · 3 repeats',value:10.071,label:'10.07 ± 0.01',tone:'ours'}]},
+ ]},
+};
+const data=datasets[Astro.props.kind];
+const legend:Record<string,string>|null='legend' in data ? data.legend : null;
+---
+<ChartFrame title={data.title} subtitle={data.subtitle} caption={data.caption || undefined}>
+ {data.groups.length > 1 && <div class="chart-legend">{data.groups[0].bars.map(bar=><span><i class={bar.tone === 'ours' ? 'k-box fill-ours' : 'k-box fill-base'}></i>{legend?.[bar.tone] ?? bar.name}</span>)}</div>}
+ <div class="bar-groups">{data.groups.map(group=><div class="bar-group"><strong class="group-name">{group.name}</strong>{group.bars.map(bar=><div class="bar-row"><span class="bar-name">{bar.name}</span><div class="bar-space"><div class:list={['paired-bar', `fill-${bar.tone}`]} style={`width:${bar.value/group.max*100}%`}></div><span class="bar-value" style={`left:${bar.value/group.max*100}%`}>{bar.label}</span></div></div>)}</div>)}</div>
+</ChartFrame>
+<style>
+.bar-groups{display:grid;gap:26px}
+.group-name{display:block;font-size:16px;font-weight:700;margin-bottom:10px}
+.bar-row{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;margin-top:10px}
+.bar-name{font:12px/1.3 var(--mono);color:var(--muted)}
+.bar-space{position:relative;height:24px;margin-right:112px;border-left:1px solid var(--line-2)}
+.paired-bar{height:100%;min-width:3px}
+.bar-value{position:absolute;top:3px;padding-left:9px;font:13px var(--mono);white-space:nowrap}
+@media(max-width:600px){.bar-row{grid-template-columns:1fr;gap:5px}.bar-space{margin-right:100px}}
+</style>

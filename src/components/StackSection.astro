@@ -1,0 +1,273 @@
+---
+/**
+ * Section A–A: the stack, over time.
+ * Every project and every post with `layers` becomes a riser through the
+ * layers it touches, ordered by date. Desktop draws risers left to right;
+ * phones draw layers as columns and items as rows. Marks open a popover.
+ */
+import { LAYERS } from '../content.config';
+import type { StackItem } from '../lib/stack';
+import SectionHead from './SectionHead.astro';
+
+interface Props {
+	items: StackItem[];
+}
+const { items } = Astro.props;
+
+const UPPER = LAYERS.map((l) => l.toUpperCase());
+const elevation = (i: number) => (i === LAYERS.length - 1 ? '±0' : `+${LAYERS.length - 1 - i}`);
+const newestId = items.at(-1)?.id;
+const mon = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }).toUpperCase();
+const year = (d: Date) => String(d.getUTCFullYear());
+
+// ---------- desktop geometry ----------
+const RY = [150, 220, 290, 360, 430];
+const X0 = 215;
+const STEP = 64;
+const BX0 = 170;
+const BX1 = X0 + (items.length - 1) * STEP + 89;
+const W = BX1 + 20;
+const H = RY[RY.length - 1] + 92;
+const xs = new Map(items.map((it, i) => [it.id, X0 + i * STEP]));
+
+const years: { y: string; lo: number; hi: number }[] = [];
+for (const it of items) {
+	const x = xs.get(it.id) ?? 0;
+	const y = year(it.date);
+	const last = years.at(-1);
+	if (last && last.y === y) last.hi = x + STEP / 2;
+	else years.push({ y, lo: x - STEP / 2, hi: x + STEP / 2 });
+}
+
+// ---------- phone geometry ----------
+const PW = 340;
+const GUT = 44;
+const CW = (PW - GUT - 6) / 4;
+const PTOP = 46;
+const RH = 50;
+const SEP = 28;
+type Row = { kind: 'sep'; y: number; year: string } | { kind: 'item'; y: number; it: StackItem };
+const rows: Row[] = [];
+{
+	let y = PTOP;
+	let last = '';
+	for (const it of items) {
+		const yr = year(it.date);
+		if (yr !== last) {
+			rows.push({ kind: 'sep', y, year: yr });
+			y += SEP;
+			last = yr;
+		}
+		rows.push({ kind: 'item', y, it });
+		y += RH;
+	}
+}
+const PH = (rows[rows.length - 1]?.y ?? PTOP) + RH + 8;
+
+const deskItems = items.map((it) => {
+	const x = xs.get(it.id) ?? 0;
+	return { it, x, top: RY[it.from], bot: RY[it.to + 1], month: it.kind === 'work' && it.dateLabel.startsWith('Summer') ? 'SUM' : mon(it.date) };
+});
+const newestX = newestId ? xs.get(newestId) : undefined;
+const deskPencil = newestX === undefined ? null : {
+	d: `M${newestX - 6} 106C${newestX - 26} 108 ${newestX - 26} 146 ${newestX - 4} 148C${newestX + 20} 150 ${newestX + 24} 110 ${newestX + 2} 104C${newestX - 10} 102 ${newestX - 20} 110 ${newestX - 22} 120`,
+	tx: newestX + 16,
+};
+const phoneRows = rows.map((r) => {
+	if (r.kind === 'sep') return r;
+	const { it, y } = r;
+	return {
+		...r,
+		bx: GUT + it.from * CW + 6,
+		bw: (it.to - it.from + 1) * CW - 12,
+		lx: Math.min(GUT + it.from * CW + 6, PW - 200),
+		month: it.kind === 'work' && it.dateLabel.startsWith('Summer') ? 'SUM' : mon(it.date),
+		y,
+	};
+});
+const newestRow = rows.find((r): r is Extract<Row, { kind: 'item' }> => r.kind === 'item' && r.it.id === newestId);
+const phonePencil = newestRow ? (() => {
+	const sx = GUT + newestRow.it.from * CW;
+	const y = newestRow.y;
+	return `M${sx - 2} ${y + 38}C${sx + 40} ${y + 46} ${PW - 4} ${y + 44} ${PW - 6} ${y + 28}C${PW - 8} ${y + 14} ${sx + 30} ${y + 16} ${sx + 4} ${y + 24}`;
+})() : null;
+const bottom = RY[RY.length - 1];
+
+const popData = Object.fromEntries(
+	items.map((it) => [it.id, { title: it.title, href: it.href, layers: it.layersLabel, date: it.dateLabel, text: it.text, links: it.links }]),
+);
+---
+
+<SectionHead mark="A" id="section-h" title="Section A–A: the stack, over time">
+	<span class="hand tap" aria-hidden="true"><span class="tap-click">click</span><span class="tap-touch">tap</span> a mark for details ↓</span>
+</SectionHead>
+
+<figure class="stack" aria-labelledby="section-h">
+	<svg class="desk" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Projects and posts in date order, oldest on the left. Each is a riser running down through the layers it touches, from interfaces to hardware.">
+		<defs>
+			<filter id="rough-desk"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="5" /><feDisplacementMap in="SourceGraphic" scale="3" /></filter>
+		</defs>
+		<g>
+			{years.slice(1).map((y) => <path d={`M${y.lo} 132V${bottom + 40}`} class="yr" />)}
+			{LAYERS.map((_, i) => (
+				<>
+					<rect x={BX0} y={RY[i]} width={BX1 - BX0} height={RY[i + 1] - RY[i]} class="band" />
+					<g class="elev">
+						<path d={`M20 ${RY[i]}H${BX0 - 10}`} />
+						<path d={`M${BX0 - 30} ${RY[i] - 9}l7 9l7 -9z`} class="tri" />
+						<text x="20" y={RY[i] + 16} class="lv">{UPPER[i]}</text>
+						<text x="20" y={RY[i] + 30} class="lvn">EL. {elevation(i)}</text>
+					</g>
+				</>
+			))}
+			<path d={`M20 ${bottom}H${BX0 - 10}`} class="elevline" />
+			<path d={`M${BX0} ${RY[0]}V${bottom}M${BX1} ${RY[0]}V${bottom}`} class="cut" />
+			<path d={`M${BX0} ${RY[0] - 8}l-6 4l12 4l-12 4l6 4M${BX1} ${RY[0] - 8}l-6 4l12 4l-12 4l6 4`} class="brk" />
+			<path d={`M${BX0} 140H${BX1}`} class="datum" />
+			{years.map((y) => (
+				<>
+					<path class="dim" d={`M${y.lo} ${bottom + 52}V${bottom + 70}M${y.hi} ${bottom + 52}V${bottom + 70}M${y.lo} ${bottom + 62}H${y.hi}M${y.lo - 5} ${bottom + 67}l10 -10M${y.hi - 5} ${bottom + 67}l10 -10`} />
+					<text x={(y.lo + y.hi) / 2} y={bottom + 82} text-anchor="middle" class="yt">{y.y}</text>
+				</>
+			))}
+			{deskItems.map(({ it, x, top, bot, month }) => (
+				<a href={it.href} data-id={it.id} class:list={['item', { work: it.kind === 'work' }]}>
+					<title>{it.title}</title>
+					<path d={`M${x} 140V${top}`} class="hidden" />
+					{bot < bottom && <path d={`M${x} ${bot}V${bottom}`} class="hidden" />}
+					{it.kind === 'work'
+						? <rect x={x - 6} y={top} width="12" height={bot - top} class="duct" />
+						: <path d={`M${x} ${top}V${bot}`} class="pipe" />}
+					<path d={`M${x - 10} ${top}H${x + 10}M${x - 10} ${bot}H${x + 10}`} class="flange" />
+					{it.kind === 'work'
+						? <rect x={x - 17} y="115" width="34" height="22" rx="2" class="tag" />
+						: <circle cx={x} cy="126" r="13" class="mk" />}
+					<text x={x} y="130" text-anchor="middle" class="m">{it.id}</text>
+					<text x={x + 4} y="104" class="l" transform={`rotate(-40 ${x + 4} 104)`}>{it.label}</text>
+					<text x={x} y={bottom + 20} text-anchor="middle" class="mo">{month}</text>
+				</a>
+			))}
+		</g>
+		{deskPencil && (
+			<>
+				<g class="pencil" filter="url(#rough-desk)"><path d={deskPencil.d} /></g>
+				<text x={deskPencil.tx} y="168" class="pencil-t" transform={`rotate(-6 ${deskPencil.tx} 168)`}>new!</text>
+			</>
+		)}
+	</svg>
+
+	<svg class="phone" viewBox={`0 0 ${PW} ${PH}`} role="img" aria-label="Layers as columns from interfaces to hardware. Projects and posts in date order, oldest at the top, each a bar across the layers it touches.">
+		<defs>
+			<filter id="rough-phone"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="5" /><feDisplacementMap in="SourceGraphic" scale="3" /></filter>
+		</defs>
+		<g>
+			{UPPER.map((c, i) => (
+				<>
+					<rect x={GUT + i * CW} y={PTOP - 8} width={CW} height={PH - PTOP} class="band" />
+					<text x={GUT + i * CW + CW / 2} y={PTOP - 20} text-anchor="middle" class="lv">{c === 'INTERFACES' ? 'INTERF.' : c}</text>
+				</>
+			))}
+			{phoneRows.map((r) => r.kind === 'sep' ? (
+				<>
+					<path d={`M4 ${r.y + 14}H${PW - 6}`} class="yr" />
+					<text x="4" y={r.y + 10} class="yt">{r.year}</text>
+				</>
+			) : (
+				<a href={r.it.href} data-id={r.it.id} class:list={['item', { work: r.it.kind === 'work' }]}>
+					<title>{r.it.title}</title>
+					<rect x="0" y={r.y} width={PW} height={RH - 4} class="hit" />
+					<text x="4" y={r.y + 34} class="mo">{r.month}</text>
+					<text x={r.lx} y={r.y + 18} class="pl"><tspan class="pm">{r.it.id}</tspan>{'  '}{r.it.label}</text>
+					<rect x={r.bx} y={r.y + 26} width={r.bw} height="9" rx="4.5" class={r.it.kind === 'work' ? 'bar-w' : 'bar'} />
+				</a>
+			))}
+		</g>
+		{phonePencil && <g class="pencil" filter="url(#rough-phone)"><path d={phonePencil} /></g>}
+	</svg>
+
+	<figcaption>
+		<span>W1–W{items.filter((i) => i.kind === 'work').length} projects · numbered marks are posts, see sheet index B · <span class="o-desk">oldest on the left</span><span class="o-phone">oldest at the top</span></span>
+		<span>Not to scale</span>
+	</figcaption>
+</figure>
+
+<div id="stack-pop" class="stack-pop" popover>
+	<div class="pop-mark" aria-hidden="true"><span data-f="id"></span><small>DETAIL</small></div>
+	<div>
+		<div class="pop-meta"><span data-f="layers"></span><span data-f="date"></span></div>
+		<h3><a data-f="title" href="#"></a></h3>
+		<p data-f="text"></p>
+		<div class="pop-links" data-f="links"></div>
+	</div>
+	<button class="pop-x" type="button" popovertarget="stack-pop" popovertargetaction="hide" aria-label="Close">×</button>
+</div>
+<script type="application/json" id="stack-data" set:html={JSON.stringify(popData)} />
+
+<script>
+	type Entry = { title: string; href: string; layers: string; date: string; text: string; links: { label: string; href: string }[] };
+
+	function init() {
+		const pop = document.getElementById('stack-pop') as HTMLElement | null;
+		const data = document.getElementById('stack-data');
+		if (!pop || !data || pop.dataset.ready) return;
+		pop.dataset.ready = 'true';
+		const items: Record<string, Entry> = JSON.parse(data.textContent || '{}');
+		const field = (name: string) => pop.querySelector<HTMLElement>(`[data-f="${name}"]`)!;
+		let anchor: Element | null = null;
+
+		const place = () => {
+			if (!anchor || matchMedia('(max-width: 700px)').matches) {
+				pop.style.left = pop.style.top = '';
+				return;
+			}
+			const r = anchor.getBoundingClientRect();
+			const pw = pop.offsetWidth;
+			const ph = pop.offsetHeight;
+			let left = r.right + 12;
+			if (left + pw > innerWidth - 12) left = r.left - pw - 12;
+			if (left < 12) left = Math.max(12, Math.min(innerWidth - pw - 12, r.left));
+			let top = r.top - 8;
+			if (top + ph > innerHeight - 12) top = innerHeight - ph - 12;
+			pop.style.left = `${left}px`;
+			pop.style.top = `${Math.max(12, top)}px`;
+		};
+
+		const show = (id: string, el: Element) => {
+			const it = items[id];
+			if (!it) return;
+			field('id').textContent = id;
+			field('layers').textContent = it.layers;
+			field('date').textContent = it.date;
+			const title = field('title') as HTMLAnchorElement;
+			title.textContent = it.title;
+			title.href = it.href;
+			field('text').textContent = it.text;
+			field('text').hidden = !it.text;
+			field('links').replaceChildren(
+				...it.links.map((l) => Object.assign(document.createElement('a'), { textContent: l.label, href: l.href })),
+			);
+			document.querySelectorAll('.stack .item').forEach((a) => a.classList.toggle('sel', (a as HTMLElement).dataset.id === id));
+			anchor = el;
+			if (!pop.matches(':popover-open')) pop.showPopover();
+			place();
+		};
+
+		document.querySelectorAll<HTMLAnchorElement>('.stack .item').forEach((a) => {
+			a.addEventListener('click', (e) => {
+				e.preventDefault();
+				show(a.dataset.id!, a.querySelector('.mk, .tag, .bar, .bar-w') ?? a);
+			});
+		});
+		pop.addEventListener('toggle', (e) => {
+			if ((e as ToggleEvent).newState === 'closed') {
+				document.querySelectorAll('.stack .item.sel').forEach((a) => a.classList.remove('sel'));
+				anchor = null;
+			}
+		});
+		addEventListener('resize', place);
+		addEventListener('scroll', place, { passive: true });
+	}
+
+	init();
+	document.addEventListener('astro:page-load', init);
+</script>

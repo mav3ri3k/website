@@ -1,37 +1,44 @@
 ---
-import '../styles/global.css';
-import Sidebar from '../components/Sidebar.astro';
-import BottomNav from '../components/BottomNav.astro';
-import { ViewTransitions } from 'astro:transitions';
-import type { ImageMetadata } from 'astro';
+/**
+ * The drawing sheet every page sits on: frame with zone markers, the content
+ * field, and the title block down the right edge.
+ */
+import BaseHead from '../components/BaseHead.astro';
+import TitleBlock from '../components/TitleBlock.astro';
+import { getPosts, issuedDate } from '../lib/stack';
 
 interface Props {
-  pageTitle?: string;
-  image?: ImageMetadata;
+	pageTitle?: string;
+	/** Sheet number shown in the title block; "00" for non-post pages. */
+	sheet?: string;
 }
-
-const { pageTitle, image } = Astro.props;
-
-const currentPath = Astro.url.pathname;
+const { pageTitle, sheet = '00' } = Astro.props;
+const posts = await getPosts();
+const xs = ['8', '7', '6', '5', '4', '3', '2', '1'];
+const ys = ['D', 'C', 'B', 'A'];
 ---
-
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="generator" content={Astro.generator} />
-    <title>{pageTitle ? `${pageTitle} | Apurva Mishra` : 'Apurva Mishra'}</title>
-    <ViewTransitions />
-  </head>
-  <body>
-    <Sidebar currentPath={currentPath} />
-    <div class="layout">
-      <main class="main-content">
-        <slot />
-      </main>
-      <BottomNav currentPath={currentPath} />
-    </div>
-  </body>
+	<head>
+		<slot name="head"><BaseHead title={pageTitle ?? 'Home'} /></slot>
+	</head>
+	<body>
+		<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+			<filter id="ink"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="3" result="n" /><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  3 0 0 0 -.7" result="m" /><feComposite in="SourceGraphic" in2="m" operator="in" result="c" /><feTurbulence type="fractalNoise" baseFrequency=".05" seed="9" result="w" /><feDisplacementMap in="c" in2="w" scale="2" /></filter>
+		</svg>
+		<a class="skip" href="#main">Skip to content</a>
+		<div class="frame">
+			<i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>
+			<div class="zones-x" aria-hidden="true">{xs.map((z) => <span>{z}</span>)}</div>
+			<div class="zones-x b" aria-hidden="true">{xs.map((z) => <span>{z}</span>)}</div>
+			<div class="zones-y" aria-hidden="true">{ys.map((z) => <span>{z}</span>)}</div>
+			<div class="zones-y r" aria-hidden="true">{ys.map((z) => <span>{z}</span>)}</div>
+			<div class="sheet">
+				<main class="field" id="main">
+					<slot />
+				</main>
+				<TitleBlock currentPath={Astro.url.pathname} sheet={sheet} sheetCount={posts.length} issued={issuedDate(posts)} />
+			</div>
+		</div>
+	</body>
 </html>

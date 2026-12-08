@@ -1,0 +1,24 @@
+---
+const groups = [
+ {name:'Before parallel reductions',total:59.8,parts:[['Reductions',40,'ours'],['GEMM',15.7,'base'],['Other',4.1,'dots']]},
+ {name:'After parallel reductions + float4',total:21,parts:[['Reductions',1.8,'ours'],['GEMM',15.4,'base'],['Other',3.8,'dots']]},
+];
+---
+<figure class="bottleneck drawing">
+ <div class="fig-cap"><span class="fig-no"></span><span>Approximate GPU time · shared scale</span></div>
+ <strong class="fig-title">The bottleneck moves</strong>
+ <div class="legend"><span><i class="k-box fill-ours"></i>Reductions</span><span><i class="k-box fill-base"></i>GEMM</span><span><i class="k-box fill-dots"></i>Other GPU work</span></div>
+ {groups.map(group => <div class="profile"><div class="profile-label">{group.name}<b>≈ {group.total} ms</b></div><div class="segments" style={`width:${group.total/59.8*100}%`}>{group.parts.map(([name,time,tone])=><span class={`fill-${tone}`} style={`flex:${time}`} title={`${name}: ${time} ms`}></span>)}</div><div class="breakdown">{group.parts.map(([name,time])=><span>{name}: {time} ms</span>)}</div></div>)}
+ <figcaption>Approximate GPU-time breakdowns from the development profiles, on a shared scale. Reductions fall from about 40 ms to 1.8 ms; GEMM becomes the dominant cost. Host work is outside these bars.</figcaption>
+</figure>
+<style>
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0 0 24px;font:12px var(--mono);color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.profile+.profile{margin-top:26px}
+.profile-label{display:flex;gap:12px;justify-content:space-between;font-size:15px;font-weight:700;margin-bottom:10px}
+.profile-label b{font:400 13px var(--mono);white-space:nowrap}
+.segments{display:flex;height:26px;gap:3px}
+.segments span{min-width:3px}
+.breakdown{display:flex;flex-wrap:wrap;gap:5px 18px;font:12px var(--mono);color:var(--muted);margin-top:9px}
+@media(max-width:480px){.profile-label{font-size:14px}}
+</style>
